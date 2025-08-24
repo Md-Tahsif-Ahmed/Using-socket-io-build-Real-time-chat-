@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real-Time Chat</title>
+</head>
+<body>
+  <h1>Chat App</h1>
+  <input id="username" placeholder="Your Name" />
+  <input id="message" placeholder="Type message" />
+  <button onclick="sendMessage()">Send</button>
+  <ul id="messages"></ul>
+
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:5000");
+
+    socket.on("receiveMessage", (data) => {
+      const li = document.createElement("li");
+      li.innerText = `${data.username}: ${data.text}`;
+      document.getElementById("messages").appendChild(li);
+    });
+
+    async function sendMessage() {
+      const text = document.getElementById("message").value;
+      const username = document.getElementById("username").value || "Anonymous";
+      socket.emit("sendMessage", { text, username });
+      document.getElementById("message").value = "";
+    }
+
+    // Load old messages
+    fetch("http://localhost:5000/messages")
+      .then(res => res.json())
+      .then(messages => {
+        messages.forEach(m => {
+          const li = document.createElement("li");
+          li.innerText = `${m.senderId}: ${m.text}`;
+          document.getElementById("messages").appendChild(li);
+        });
+      });
+  </script>
+</body>
+</html>
